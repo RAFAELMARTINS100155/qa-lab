@@ -4,7 +4,7 @@ Coleção de testes da [ServeRest](https://github.com/ServeRest/ServeRest), uma 
 
 ## Como rodar
 
-Pré-requisito: Node.js instalado. Rode os comandos na raiz do repositório.
+Pré-requisito: Node.js instalado.
 
 1. Suba a API e deixe o terminal aberto:
 
@@ -12,7 +12,15 @@ Pré-requisito: Node.js instalado. Rode os comandos na raiz do repositório.
    npx serverest@latest
    ```
 
-2. Em outro terminal, rode os testes:
+2. Em outro terminal (cmd do Windows), entre na raiz do repositório:
+
+   ```bat
+   cd /d "%USERPROFILE%\qa-lab"
+   ```
+
+   Se você clonou o projeto em outro lugar, ajuste o caminho.
+
+3. Rode os testes:
 
    ```bash
    npx newman run api/qa-lab.postman_collection.json
