@@ -28,6 +28,7 @@ jobs:
           node-version: 24
 
       - name: Subir a ServeRest
+        id: api
         run: |
           npx --yes "serverest@$SERVEREST_VERSION" --nodoc > serverest.log 2>&1 &
           curl --silent --show-error --fail --output /dev/null \
@@ -38,6 +39,7 @@ jobs:
         run: npm test
 
       - name: Rodar a coleção do Postman
+        if: ${{ !cancelled() && steps.api.outcome == 'success' }}
         run: npx --yes "newman@$NEWMAN_VERSION" run api/qa-lab.postman_collection.json
 
       - name: Mostrar o log da ServeRest
