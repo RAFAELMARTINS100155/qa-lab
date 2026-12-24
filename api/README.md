@@ -37,6 +37,7 @@ O resultado esperado é `failed 0`. Se um teste falhar, o Newman termina com err
 | Lista usuários cadastrado | Quantidade correta e usuário criado na lista |
 | Excluir usuário | Status 200 e mensagem de exclusão |
 | Realizar login | Status 200, mensagem e token Bearer |
+| Login com senha inválida | Status 401, mensagem e nenhum token devolvido |
 | Listar produtos cadastrados | Quantidade correta e campos obrigatórios |
 
 As requisições dependem da ordem: a primeira cria o usuário que as seguintes usam. O e-mail é único a cada execução.
