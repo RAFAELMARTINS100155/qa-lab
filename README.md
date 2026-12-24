@@ -1,0 +1,73 @@
+# qa-lab
+
+[![Testes de API](https://github.com/RAFAELMARTINS100155/qa-lab/actions/workflows/testes.yml/badge.svg)](https://github.com/RAFAELMARTINS100155/qa-lab/actions/workflows/testes.yml)
+
+Laboratório de testes automatizados de API. O alvo é a [ServeRest](https://github.com/ServeRest/ServeRest), uma API de estudo que simula uma loja virtual e roda no próprio computador.
+
+Os testes cobrem usuários, login e produtos, em duas abordagens independentes:
+
+| Abordagem | Ferramentas | Onde fica |
+|---|---|---|
+| JavaScript | `node:test` e `fetch`, sem dependências | [`tests/`](tests/) |
+| Coleção | Postman e Newman | [`api/`](api/) |
+
+## Como rodar
+
+Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
+
+1. Clone o repositório e entre na pasta:
+
+   ```bash
+   git clone https://github.com/RAFAELMARTINS100155/qa-lab.git
+   cd qa-lab
+   ```
+
+2. Suba a ServeRest e deixe o terminal aberto:
+
+   ```bash
+   npx serverest@latest
+   ```
+
+3. Em outro terminal, na raiz do repositório, rode os testes:
+
+   ```bash
+   # Testes em JavaScript
+   npm test
+
+   # Coleção do Postman
+   npx newman run api/qa-lab.postman_collection.json
+   ```
+
+Não é preciso rodar `npm install`: o projeto não tem dependências, e o `npx` baixa a ServeRest e o Newman.
+
+## O que é testado
+
+| Cenário | JavaScript | Postman |
+|---|:---:|:---:|
+| Cadastrar usuário com sucesso | ✅ | ✅ |
+| Recusar cadastro com e-mail duplicado | ✅ | ✅ |
+| Listar usuários | | ✅ |
+| Excluir usuário | | ✅ |
+| Fazer login com dados válidos | ✅ | ✅ |
+| Recusar login com senha inválida | ✅ | ✅ |
+| Listar produtos | ✅ | ✅ |
+
+## Estrutura
+
+```text
+qa-lab/
+├── .github/workflows/testes.yml          # Executa os testes no GitHub Actions
+├── api/
+│   ├── README.md                         # Detalhes da coleção e problemas comuns
+│   └── qa-lab.postman_collection.json    # Coleção do Postman
+├── tests/
+│   ├── smoke.test.js                     # Verificação rápida de produtos e login
+│   └── usuarios.test.js                  # Cadastro de usuários
+└── package.json
+```
+
+## Integração contínua
+
+O GitHub Actions sobe a ServeRest e roda as duas suítes a cada push na `main` e em cada pull request. Se um teste falhar, a execução falha.
+
+O [workflow](.github/workflows/testes.yml) usa versões fixas da ServeRest e do Newman, para que uma atualização delas não quebre os testes sem aviso.
