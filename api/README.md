@@ -33,7 +33,7 @@ O resultado esperado é `failed 0`. Se um teste falhar, o Newman termina com err
 | Requisição | O que valida |
 |---|---|
 | Cadastrar usuário com sucesso | Status 201, mensagem e ID retornado |
-| Cadastrar usuarios | Status 400 para e-mail duplicado |
+| Cadastrar usuário com e-mail duplicado | Status 400 para e-mail duplicado |
 | Lista usuários cadastrado | Quantidade correta e usuário criado na lista |
 | Excluir usuário | Status 200 e mensagem de exclusão |
 | Realizar login | Status 200, mensagem e token Bearer |

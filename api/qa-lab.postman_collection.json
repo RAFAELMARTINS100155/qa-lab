@@ -62,7 +62,7 @@
       "response": []
     },
     {
-      "name": "Cadastrar usuarios",
+      "name": "Cadastrar usuário com e-mail duplicado",
       "event": [
         {
           "listen": "test",
