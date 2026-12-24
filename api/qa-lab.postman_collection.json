@@ -235,51 +235,6 @@
       "response": []
     },
     {
-      "name": "Listar produtos cadastrados",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const body = pm.response.json();",
-              "",
-              "pm.test(\"Status 200\", () => {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"Quantidade bate com a lista\", () => {",
-              "  pm.expect(body.produtos).to.be.an(\"array\").that.is.not.empty;",
-              "  pm.expect(body.quantidade).to.eql(body.produtos.length);",
-              "});",
-              "",
-              "pm.test(\"Todo produto tem os campos obrigatórios\", () => {",
-              "  body.produtos.forEach((p) => {",
-              "    pm.expect(p).to.include.all.keys(\"nome\", \"preco\", \"descricao\", \"quantidade\", \"_id\");",
-              "    pm.expect(p.preco).to.be.a(\"number\").above(0);",
-              "  });",
-              "});"
-            ]
-          }
-        }
-      ],
-      "id": "213d3609-e2a8-49bb-9698-05c2d1197bcf",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/produtos",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "produtos"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
       "name": "Login com senha inválida",
       "event": [
         {
@@ -321,6 +276,52 @@
           ],
           "path": [
             "login"
+          ]
+        }
+      },
+      "response": [],
+      "id": "148e6498-79cf-4a07-ba6b-19c3691bbd47"
+    },
+    {
+      "name": "Listar produtos cadastrados",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Quantidade bate com a lista\", () => {",
+              "  pm.expect(body.produtos).to.be.an(\"array\").that.is.not.empty;",
+              "  pm.expect(body.quantidade).to.eql(body.produtos.length);",
+              "});",
+              "",
+              "pm.test(\"Todo produto tem os campos obrigatórios\", () => {",
+              "  body.produtos.forEach((p) => {",
+              "    pm.expect(p).to.include.all.keys(\"nome\", \"preco\", \"descricao\", \"quantidade\", \"_id\");",
+              "    pm.expect(p.preco).to.be.a(\"number\").above(0);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "213d3609-e2a8-49bb-9698-05c2d1197bcf",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produtos"
           ]
         }
       },
