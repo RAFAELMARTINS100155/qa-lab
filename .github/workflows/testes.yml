@@ -1,0 +1,45 @@
+name: Testes de API
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      SERVEREST_VERSION: 3.8.0
+      NEWMAN_VERSION: 6.2.3
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Subir a ServeRest
+        run: |
+          npx --yes "serverest@$SERVEREST_VERSION" --nodoc > serverest.log 2>&1 &
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 120 --retry-delay 1 --retry-all-errors --retry-max-time 120 \
+            http://localhost:3000/produtos
+
+      - name: Rodar os testes em JavaScript
+        run: npm test
+
+      - name: Rodar a coleção do Postman
+        run: npx --yes "newman@$NEWMAN_VERSION" run api/qa-lab.postman_collection.json
+
+      - name: Mostrar o log da ServeRest
+        if: failure()
+        run: cat serverest.log
