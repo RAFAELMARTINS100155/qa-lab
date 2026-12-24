@@ -1,0 +1,297 @@
+{
+  "info": {
+    "_postman_id": "58c014ec-e14d-4ef4-a0da-0f6c35f0fee1",
+    "name": "qa-lab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Cadastrar usuário com sucesso",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"userEmail\", `qa_${Date.now()}@qa.com.br`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Usuário cadastrado e ID retornado\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Cadastro realizado com sucesso\");",
+              "    pm.expect(jsonData._id).to.be.a(\"string\").and.not.empty;",
+              "    pm.collectionVariables.set(\"userId\", jsonData._id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "4fe8aa6d-95af-4efb-a8d8-6647fb464366",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nome\": \"Fulano da Silva\",\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"teste\",\r\n  \"administrador\": \"true\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cadastrar usuarios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response has correct error message\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Este email já está sendo usado\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "61c98eff-c17b-440e-8573-70c47225ae91",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nome\": \"Fulano da Silva\",\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"teste\",\r\n  \"administrador\": \"true\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Lista usuários cadastrado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Quantidade corresponde à lista\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.usuarios).to.be.an(\"array\");",
+              "    pm.expect(jsonData.quantidade).to.eql(jsonData.usuarios.length);",
+              "});",
+              "",
+              "pm.test(\"Usuário cadastrado aparece na lista\", function () {",
+              "    const ids = pm.response.json().usuarios.map((usuario) => usuario._id);",
+              "    pm.expect(ids).to.include(pm.collectionVariables.get(\"userId\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "bd3ccd9d-095e-45d5-89b5-6297ed942aed",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Excluir usuário",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Usuário excluído com sucesso\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Registro excluído com sucesso\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "42a859c4-faf6-4087-be79-a7b7c46cccef",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/usuarios/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "usuarios",
+            "{{userId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Realizar login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Mensagem de sucesso\", () => {",
+              "  pm.expect(body.message).to.eql(\"Login realizado com sucesso\");",
+              "});",
+              "",
+              "pm.test(\"Token no formato Bearer\", () => {",
+              "  pm.expect(body.authorization).to.match(/^Bearer .+/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "0a0e3ac5-fe24-46c8-ac35-714bdbf7f2e9",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"fulano@qa.com\",\r\n  \"password\": \"teste\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar produtos cadastrados",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Quantidade bate com a lista\", () => {",
+              "  pm.expect(body.produtos).to.be.an(\"array\").that.is.not.empty;",
+              "  pm.expect(body.quantidade).to.eql(body.produtos.length);",
+              "});",
+              "",
+              "pm.test(\"Todo produto tem os campos obrigatórios\", () => {",
+              "  body.produtos.forEach((p) => {",
+              "    pm.expect(p).to.include.all.keys(\"nome\", \"preco\", \"descricao\", \"quantidade\", \"_id\");",
+              "    pm.expect(p.preco).to.be.a(\"number\").above(0);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "213d3609-e2a8-49bb-9698-05c2d1197bcf",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produtos"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    }
+  ]
+}
