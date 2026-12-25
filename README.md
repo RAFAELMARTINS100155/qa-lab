@@ -47,7 +47,7 @@ Não é preciso rodar `npm install`: o projeto não tem dependências, e o `npx`
 | Cadastrar usuário com sucesso | ✅ | ✅ |
 | Recusar cadastro com e-mail duplicado | ✅ | ✅ |
 | Listar usuários | | ✅ |
-| Excluir usuário | | ✅ |
+| Excluir usuário | ✅ | ✅ |
 | Fazer login com dados válidos | ✅ | ✅ |
 | Recusar login com senha inválida | ✅ | ✅ |
 | Listar produtos | ✅ | ✅ |
@@ -62,7 +62,7 @@ qa-lab/
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
 ├── tests/
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
-│   └── usuarios.test.js                  # Cadastro de usuários
+│   └── usuarios.test.js                  # Cadastro e exclusão de usuários
 └── package.json
 ```
 
