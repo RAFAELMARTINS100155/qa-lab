@@ -63,3 +63,35 @@ test('POST /usuarios com e-mail já cadastrado retorna 400', async (t) => {
     assert.equal(corpo.message, 'Este email já está sendo usado');
     assert.equal(corpo._id, undefined);
 });
+
+test('DELETE /usuarios/{id} exclui o usuário, que deixa de ser encontrado', async (t) => {
+    // Preparação: cadastra o usuário que será excluído
+    const respostaCadastro = await cadastrarUsuario(novoUsuario());
+    const { _id } = await respostaCadastro.json();
+
+    // Limpeza: só tem efeito se a exclusão testada falhar
+    t.after(async () => {
+        if (_id) {
+            await fetch(`${BASE_URL}/usuarios/${_id}`, { method: 'DELETE' });
+        }
+    });
+    assert.equal(respostaCadastro.status, 201);
+
+    // Garante que o usuário existe antes da exclusão
+    const buscaAntes = await fetch(`${BASE_URL}/usuarios/${_id}`);
+    assert.equal(buscaAntes.status, 200);
+
+    // Ação
+    const resposta = await fetch(`${BASE_URL}/usuarios/${_id}`, { method: 'DELETE' });
+    const corpo = await resposta.json();
+
+    // Verificação: a mensagem diferencia "excluiu" de "não havia o que excluir"
+    assert.equal(resposta.status, 200);
+    assert.equal(corpo.message, 'Registro excluído com sucesso');
+
+    // Verificação: o usuário não existe mais
+    const buscaDepois = await fetch(`${BASE_URL}/usuarios/${_id}`);
+    const corpoDepois = await buscaDepois.json();
+    assert.equal(buscaDepois.status, 400);
+    assert.equal(corpoDepois.message, 'Usuário não encontrado');
+});
