@@ -71,3 +71,13 @@ qa-lab/
 O GitHub Actions sobe a ServeRest e roda as duas suítes a cada push na `main` e em cada pull request. Se um teste falhar, a execução falha.
 
 O [workflow](.github/workflows/testes.yml) usa versões fixas da ServeRest e do Newman, para que uma atualização delas não quebre os testes sem aviso.
+
+## Como contribuir
+
+A `main` só recebe mudanças por pull request.
+
+1. Atualize a `main` e crie uma branch curta, com um único objetivo: `git switch -c test/excluir-usuario`.
+2. Rode os testes antes do commit: `npm test`.
+3. Escreva o commit no formato `tipo: o que muda`. Tipos usados aqui: `test`, `docs`, `ci`, `chore` e `style`.
+4. Abra o pull request dizendo o que mudou, por que mudou e como você testou.
+5. Faça o merge com **Squash and merge**, somente com os testes aprovados no GitHub Actions.
