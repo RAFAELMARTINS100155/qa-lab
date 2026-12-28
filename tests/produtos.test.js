@@ -319,7 +319,7 @@ test('POST /produtos com nome já cadastrado retorna 400', async (t) => {
     assert.deepEqual(busca.produtos, [{ ...produto, _id: primeiroCorpo._id }]);
 });
 
-test('POST /produtos com preço e quantidade negativos retorna 400', async (t) => {
+test('POST /produtos com preço zero retorna 400', async (t) => {
     // Preparação
     const administrador = novoUsuario('true');
     const respostaUsuario = await cadastrarUsuario(administrador);
@@ -338,23 +338,97 @@ test('POST /produtos com preço e quantidade negativos retorna 400', async (t) =
     });
     assert.equal(respostaUsuario.status, 201);
     token = await fazerLogin(administrador);
-    const produto = { ...novoProduto(), preco: -1, quantidade: -1 };
+
+    // Valor-limite: zero é o maior preço recusado
+    const produto = { ...novoProduto(), preco: 0 };
 
     // Ação
     const resposta = await cadastrarProduto(produto, token);
     const corpo = await resposta.json();
     idProduto = corpo._id;
 
-    // Verificação: a API aponta os dois campos inválidos
+    // Verificação
     assert.equal(resposta.status, 400);
-    assert.deepEqual(corpo, {
-        preco: 'preco deve ser um número positivo',
-        quantidade: 'quantidade deve ser maior ou igual a 0',
-    });
+    assert.deepEqual(corpo, { preco: 'preco deve ser um número positivo' });
 
     // Verificação: nenhum produto foi criado
     const busca = await buscarProdutosPorNome(produto.nome);
     assert.equal(busca.quantidade, 0);
+});
+
+test('POST /produtos com quantidade negativa retorna 400', async (t) => {
+    // Preparação
+    const administrador = novoUsuario('true');
+    const respostaUsuario = await cadastrarUsuario(administrador);
+    const { _id: idUsuario } = await respostaUsuario.json();
+    let token;
+    let idProduto;
+
+    // Limpeza: o produto só existe se a API aceitar os dados indevidamente
+    t.after(async () => {
+        if (idProduto) {
+            await excluirProduto(idProduto, token);
+        }
+        if (idUsuario) {
+            await excluirUsuario(idUsuario);
+        }
+    });
+    assert.equal(respostaUsuario.status, 201);
+    token = await fazerLogin(administrador);
+
+    // Valor-limite: -1 é a maior quantidade recusada
+    const produto = { ...novoProduto(), quantidade: -1 };
+
+    // Ação
+    const resposta = await cadastrarProduto(produto, token);
+    const corpo = await resposta.json();
+    idProduto = corpo._id;
+
+    // Verificação
+    assert.equal(resposta.status, 400);
+    assert.deepEqual(corpo, { quantidade: 'quantidade deve ser maior ou igual a 0' });
+
+    // Verificação: nenhum produto foi criado
+    const busca = await buscarProdutosPorNome(produto.nome);
+    assert.equal(busca.quantidade, 0);
+});
+
+test('POST /produtos com quantidade zero retorna 201 e o id do produto', async (t) => {
+    // Preparação
+    const administrador = novoUsuario('true');
+    const respostaUsuario = await cadastrarUsuario(administrador);
+    const { _id: idUsuario } = await respostaUsuario.json();
+    let token;
+    let idProduto;
+
+    // Limpeza: o produto sai antes, porque a exclusão exige o token de um usuário que ainda existe
+    t.after(async () => {
+        if (idProduto) {
+            await excluirProduto(idProduto, token);
+        }
+        if (idUsuario) {
+            await excluirUsuario(idUsuario);
+        }
+    });
+    assert.equal(respostaUsuario.status, 201);
+    token = await fazerLogin(administrador);
+
+    // Valor-limite: zero é a menor quantidade aceita
+    const produto = { ...novoProduto(), quantidade: 0 };
+
+    // Ação
+    const resposta = await cadastrarProduto(produto, token);
+    const corpo = await resposta.json();
+    idProduto = corpo._id;
+
+    // Verificação
+    assert.equal(resposta.status, 201);
+    assert.equal(corpo.message, 'Cadastro realizado com sucesso');
+    assert.ok(corpo._id, 'a resposta não trouxe o _id do produto');
+
+    // Verificação: o produto foi gravado com quantidade zero
+    const busca = await buscarProdutosPorNome(produto.nome);
+    assert.deepEqual(busca.produtos, [{ ...produto, _id: corpo._id }]);
 });
 
 test('POST /produtos com JSON malformado retorna 400', async (t) => {
