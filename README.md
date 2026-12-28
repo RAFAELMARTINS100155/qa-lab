@@ -55,7 +55,9 @@ Não é preciso rodar `npm install`: o projeto não tem dependências, e o `npx`
 | Recusar cadastro de produto por usuário comum | ✅ | |
 | Recusar cadastro de produto sem token | ✅ | |
 | Recusar produto com nome já cadastrado | ✅ | |
-| Recusar produto com preço e quantidade negativos | ✅ | |
+| Recusar produto com preço zero | ✅ | |
+| Recusar produto com quantidade negativa | ✅ | |
+| Cadastrar produto com quantidade zero | ✅ | |
 | Recusar produto com JSON malformado | ✅ | |
 | Recusar produto com corpo maior que 100 KB | ✅ | |
 | Recusar produto com mais de 1000 parâmetros de formulário | ✅ | |
@@ -68,6 +70,8 @@ qa-lab/
 ├── api/
 │   ├── README.md                         # Detalhes da coleção e problemas comuns
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
+├── docs/
+│   └── revisao-ia.md                     # Como a IA foi usada e revisada
 ├── tests/
 │   ├── produtos.test.js                  # Cadastro de produtos e suas recusas
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
