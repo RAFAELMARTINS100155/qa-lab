@@ -51,6 +51,14 @@ Não é preciso rodar `npm install`: o projeto não tem dependências, e o `npx`
 | Fazer login com dados válidos | ✅ | ✅ |
 | Recusar login com senha inválida | ✅ | ✅ |
 | Listar produtos | ✅ | ✅ |
+| Cadastrar produto como administrador | ✅ | |
+| Recusar cadastro de produto por usuário comum | ✅ | |
+| Recusar cadastro de produto sem token | ✅ | |
+| Recusar produto com nome já cadastrado | ✅ | |
+| Recusar produto com preço e quantidade negativos | ✅ | |
+| Recusar produto com JSON malformado | ✅ | |
+| Recusar produto com corpo maior que 100 KB | ✅ | |
+| Recusar produto com mais de 1000 parâmetros de formulário | ✅ | |
 
 ## Estrutura
 
@@ -61,8 +69,10 @@ qa-lab/
 │   ├── README.md                         # Detalhes da coleção e problemas comuns
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
 ├── tests/
+│   ├── produtos.test.js                  # Cadastro de produtos e suas recusas
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
 │   └── usuarios.test.js                  # Cadastro e exclusão de usuários
+├── CLAUDE.md                             # Instruções do projeto para o Claude Code
 └── package.json
 ```
 

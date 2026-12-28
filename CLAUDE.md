@@ -16,6 +16,14 @@ Testes de API da ServeRest, com `node:test` e `fetch`, sem dependências.
 - Cada teste cria a própria massa, com dado único (`randomUUID`), e não depende da ordem nem de outro teste.
 - Quem cria, apaga: registre a limpeza com `t.after`, antes das verificações.
 - Verifique status, mensagem e efeito. Em caso de recusa, prove que nada foi criado ou alterado.
+- Antes de escrever, confira a resposta real da API numa sondagem que apague o que criar.
+- Para criar ou excluir produto, use token de administrador. Na limpeza, apague o produto antes do usuário dono do token.
+- Ao testar uma recusa, deixe todo o resto válido, para só haver um motivo para ela.
+
+## Fluxo
+
+- Branch, commit e PR: siga "Como contribuir" no `README.md`.
+- Ao criar ou remover teste, atualize "O que é testado" e "Estrutura" no `README.md`.
 
 ## Limites
 
