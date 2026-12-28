@@ -271,3 +271,133 @@ test('POST /produtos com mais de 1000 parâmetros de formulário retorna 413', a
     const busca = await buscarProdutosPorNome(produto.nome);
     assert.equal(busca.quantidade, 0);
 });
+
+test('POST /produtos com nome já cadastrado retorna 400', async (t) => {
+    // Preparação
+    const administrador = novoUsuario('true');
+    const respostaUsuario = await cadastrarUsuario(administrador);
+    const { _id: idUsuario } = await respostaUsuario.json();
+    let token;
+    const idsProdutos = [];
+
+    // Limpeza: o segundo produto só existe se a API aceitar o nome repetido
+    t.after(async () => {
+        for (const id of idsProdutos) {
+            await excluirProduto(id, token);
+        }
+        if (idUsuario) {
+            await excluirUsuario(idUsuario);
+        }
+    });
+    assert.equal(respostaUsuario.status, 201);
+    token = await fazerLogin(administrador);
+
+    // Cadastra o produto pela primeira vez
+    const produto = novoProduto();
+    const primeiraResposta = await cadastrarProduto(produto, token);
+    const primeiroCorpo = await primeiraResposta.json();
+    if (primeiroCorpo._id) {
+        idsProdutos.push(primeiroCorpo._id);
+    }
+    assert.equal(primeiraResposta.status, 201);
+
+    // Ação: repete só o nome; os outros dados mudam para revelar uma alteração indevida
+    const repetido = { ...produto, preco: 200, descricao: 'Outra descrição', quantidade: 5 };
+    const resposta = await cadastrarProduto(repetido, token);
+    const corpo = await resposta.json();
+    if (corpo._id) {
+        idsProdutos.push(corpo._id);
+    }
+
+    // Verificação
+    assert.equal(resposta.status, 400);
+    assert.deepEqual(corpo, { message: 'Já existe produto com esse nome' });
+
+    // Verificação: só existe o primeiro produto, sem alteração
+    const busca = await buscarProdutosPorNome(produto.nome);
+    assert.equal(busca.quantidade, 1);
+    assert.deepEqual(busca.produtos, [{ ...produto, _id: primeiroCorpo._id }]);
+});
+
+test('POST /produtos com preço e quantidade negativos retorna 400', async (t) => {
+    // Preparação
+    const administrador = novoUsuario('true');
+    const respostaUsuario = await cadastrarUsuario(administrador);
+    const { _id: idUsuario } = await respostaUsuario.json();
+    let token;
+    let idProduto;
+
+    // Limpeza: o produto só existe se a API aceitar os dados indevidamente
+    t.after(async () => {
+        if (idProduto) {
+            await excluirProduto(idProduto, token);
+        }
+        if (idUsuario) {
+            await excluirUsuario(idUsuario);
+        }
+    });
+    assert.equal(respostaUsuario.status, 201);
+    token = await fazerLogin(administrador);
+    const produto = { ...novoProduto(), preco: -1, quantidade: -1 };
+
+    // Ação
+    const resposta = await cadastrarProduto(produto, token);
+    const corpo = await resposta.json();
+    idProduto = corpo._id;
+
+    // Verificação: a API aponta os dois campos inválidos
+    assert.equal(resposta.status, 400);
+    assert.deepEqual(corpo, {
+        preco: 'preco deve ser um número positivo',
+        quantidade: 'quantidade deve ser maior ou igual a 0',
+    });
+
+    // Verificação: nenhum produto foi criado
+    const busca = await buscarProdutosPorNome(produto.nome);
+    assert.equal(busca.quantidade, 0);
+});
+
+test('POST /produtos com JSON malformado retorna 400', async (t) => {
+    // Preparação
+    const administrador = novoUsuario('true');
+    const respostaUsuario = await cadastrarUsuario(administrador);
+    const { _id: idUsuario } = await respostaUsuario.json();
+    let token;
+    let idProduto;
+
+    // Limpeza: o produto só existe se a API aceitar o corpo indevidamente
+    t.after(async () => {
+        if (idProduto) {
+            await excluirProduto(idProduto, token);
+        }
+        if (idUsuario) {
+            await excluirUsuario(idUsuario);
+        }
+    });
+    assert.equal(respostaUsuario.status, 201);
+    token = await fazerLogin(administrador);
+
+    // Remove a chave final: os dados são válidos, só a sintaxe está errada
+    const produto = novoProduto();
+    const jsonMalformado = JSON.stringify(produto).slice(0, -1);
+
+    // Ação
+    const resposta = await fetch(`${BASE_URL}/produtos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: token },
+        body: jsonMalformado,
+    });
+    const corpo = await resposta.json();
+    idProduto = corpo._id;
+
+    // Verificação
+    assert.equal(resposta.status, 400);
+    assert.deepEqual(corpo, {
+        message:
+            'Adicione aspas em todos os valores. Para mais informações acesse a issue https://github.com/ServeRest/ServeRest/issues/225',
+    });
+
+    // Verificação: nenhum produto foi criado
+    const busca = await buscarProdutosPorNome(produto.nome);
+    assert.equal(busca.quantidade, 0);
+});
