@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { CadastroPage } from '../pages/CadastroPage';
 import { LoginPage } from '../pages/LoginPage';
 import { API_DA_TELA, API_URL } from './ambiente';
@@ -13,6 +13,17 @@ type Fixtures = {
     loginPage: LoginPage;
     cadastroPage: CadastroPage;
 };
+
+// Falha o teste se sobrar massa. Confere a mensagem porque a API também responde 200 quando não apaga nada.
+// O expect.soft registra a falha e continua, para apagar os demais usuários
+async function apagarUsuarios(request: APIRequestContext, ids: string[]) {
+    for (const id of ids) {
+        const resposta = await excluirUsuario(request, id);
+        expect.soft(await resposta.json(), `a limpeza não apagou o usuário ${id}`).toEqual({
+            message: 'Registro excluído com sucesso',
+        });
+    }
+}
 
 export const test = base.extend<Fixtures>({
     // Entrega uma função que cria usuários e apaga todos no final, mesmo se o teste falhar
@@ -28,9 +39,7 @@ export const test = base.extend<Fixtures>({
             return { ...usuario, _id };
         });
 
-        for (const id of ids) {
-            await excluirUsuario(request, id);
-        }
+        await apagarUsuarios(request, ids);
     },
 
     // Entrega dados para a tela cadastrar. No final, acha o usuário pelo e-mail e apaga, mesmo se o teste falhar
@@ -40,10 +49,9 @@ export const test = base.extend<Fixtures>({
         await use(usuario);
 
         const busca = await buscarUsuariosPorEmail(request, usuario.email);
+        expect(busca.status(), 'a busca da limpeza falhou').toBe(200);
         const { usuarios } = await busca.json();
-        for (const { _id } of usuarios) {
-            await excluirUsuario(request, _id);
-        }
+        await apagarUsuarios(request, usuarios.map(({ _id }: UsuarioCadastrado) => _id));
     },
 
     // Entrega a página com as chamadas da tela desviadas para a API local
