@@ -68,6 +68,9 @@ export const test = base.extend<Fixtures>({
         });
 
         await use(page);
+
+        // Ignora chamadas da tela que ainda estavam em andamento quando o teste acabou
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
     },
 
     // Entrega a tela de login aberta e ligada à API local
