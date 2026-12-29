@@ -49,7 +49,7 @@ Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
    npm run test:e2e
    ```
 
-O passo 2 só é necessário para os testes com Playwright, a única dependência do projeto. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
+O passo 2 só é necessário para os testes com Playwright. Ele instala as duas dependências do projeto: `@playwright/test` e `@types/node`, que fornece os tipos do Node.js para o TypeScript. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
 
 Os testes de tela precisam de internet: eles abrem o site público [front.serverest.dev](https://front.serverest.dev) e desviam as chamadas dele para a API local.
 
@@ -109,7 +109,8 @@ qa-lab/
 ├── CLAUDE.md                             # Instruções do projeto para o Claude Code
 ├── package-lock.json                     # Versões exatas das dependências
 ├── package.json                          # Scripts e dependências
-└── playwright.config.ts                  # Configuração do Playwright
+├── playwright.config.ts                  # Configuração do Playwright
+└── tsconfig.json                         # Configuração do TypeScript para os testes com Playwright
 ```
 
 ## Integração contínua
