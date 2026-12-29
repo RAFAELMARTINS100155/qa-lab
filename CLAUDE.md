@@ -1,12 +1,14 @@
 # qa-lab
 
-Testes de API da ServeRest, com `node:test` e `fetch`, sem dependências.
+Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Playwright (`e2e/`). A única dependência é `@playwright/test`.
 
 ## Comandos
 
 - Subir a API (terminal separado, fica aberta): `npx serverest@latest`
-- Rodar tudo: `npm test`
-- Rodar um arquivo: `node --test tests/usuarios.test.js`
+- Instalar o Playwright (só para `e2e/`): `npm ci` e `npx playwright install chromium`
+- Rodar os testes de `tests/`: `npm test`
+- Rodar os testes de `e2e/`: `npm run test:e2e`
+- Rodar um arquivo: `node --test tests/usuarios.test.js` ou `npx playwright test e2e/login.web.spec.ts`
 
 ## Padrões de teste
 

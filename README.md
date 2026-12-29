@@ -2,14 +2,15 @@
 
 [![Testes de API](https://github.com/RAFAELMARTINS100155/qa-lab/actions/workflows/testes.yml/badge.svg)](https://github.com/RAFAELMARTINS100155/qa-lab/actions/workflows/testes.yml)
 
-Laboratório de testes automatizados de API. O alvo é a [ServeRest](https://github.com/ServeRest/ServeRest), uma API de estudo que simula uma loja virtual e roda no próprio computador.
+Laboratório de testes automatizados de API e de tela. O alvo é a [ServeRest](https://github.com/ServeRest/ServeRest), uma API de estudo que simula uma loja virtual e roda no próprio computador.
 
-Os testes cobrem usuários, login e produtos, em duas abordagens independentes:
+Os testes cobrem usuários, login e produtos, em três abordagens independentes:
 
 | Abordagem | Ferramentas | Onde fica |
 |---|---|---|
-| JavaScript | `node:test` e `fetch`, sem dependências | [`tests/`](tests/) |
+| JavaScript | `node:test` e `fetch`, nativos do Node.js | [`tests/`](tests/) |
 | Coleção | Postman e Newman | [`api/`](api/) |
+| Tela e API | Playwright e TypeScript | [`e2e/`](e2e/) |
 
 ## Como rodar
 
@@ -22,13 +23,20 @@ Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
    cd qa-lab
    ```
 
-2. Suba a ServeRest e deixe o terminal aberto:
+2. Instale o Playwright e o navegador que ele usa:
+
+   ```bash
+   npm ci
+   npx playwright install chromium
+   ```
+
+3. Suba a ServeRest e deixe o terminal aberto:
 
    ```bash
    npx serverest@latest
    ```
 
-3. Em outro terminal, na raiz do repositório, rode os testes:
+4. Em outro terminal, na raiz do repositório, rode os testes:
 
    ```bash
    # Testes em JavaScript
@@ -36,31 +44,42 @@ Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
 
    # Coleção do Postman
    npx newman run api/qa-lab.postman_collection.json
+
+   # Testes com Playwright
+   npm run test:e2e
    ```
 
-Não é preciso rodar `npm install`: o projeto não tem dependências, e o `npx` baixa a ServeRest e o Newman.
+O passo 2 só é necessário para os testes com Playwright, a única dependência do projeto. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
+
+Os testes de tela precisam de internet: eles abrem o site público [front.serverest.dev](https://front.serverest.dev) e desviam as chamadas dele para a API local.
 
 ## O que é testado
 
-| Cenário | JavaScript | Postman |
-|---|:---:|:---:|
-| Cadastrar usuário com sucesso | ✅ | ✅ |
-| Recusar cadastro com e-mail duplicado | ✅ | ✅ |
-| Listar usuários | | ✅ |
-| Excluir usuário | ✅ | ✅ |
-| Fazer login com dados válidos | ✅ | ✅ |
-| Recusar login com senha inválida | ✅ | ✅ |
-| Listar produtos | ✅ | ✅ |
-| Cadastrar produto como administrador | ✅ | |
-| Recusar cadastro de produto por usuário comum | ✅ | |
-| Recusar cadastro de produto sem token | ✅ | |
-| Recusar produto com nome já cadastrado | ✅ | |
-| Recusar produto com preço zero | ✅ | |
-| Recusar produto com quantidade negativa | ✅ | |
-| Cadastrar produto com quantidade zero | ✅ | |
-| Recusar produto com JSON malformado | ✅ | |
-| Recusar produto com corpo maior que 100 KB | ✅ | |
-| Recusar produto com mais de 1000 parâmetros de formulário | ✅ | |
+| Cenário | JavaScript | Postman | Playwright |
+|---|:---:|:---:|:---:|
+| Cadastrar usuário com sucesso | ✅ | ✅ | |
+| Recusar cadastro com e-mail duplicado | ✅ | ✅ | |
+| Cadastrar usuário comum pela tela | | | ✅ |
+| Listar usuários | | ✅ | |
+| Excluir usuário | ✅ | ✅ | |
+| Alterar usuário | | | ✅ |
+| Recusar alteração com e-mail de outro usuário | | | ✅ |
+| Fazer login com dados válidos | ✅ | ✅ | |
+| Recusar login com senha inválida | ✅ | ✅ | |
+| Entrar pela tela como usuário comum e abrir a loja | | | ✅ |
+| Entrar pela tela como administrador e abrir a área administrativa | | | ✅ |
+| Mostrar erro na tela de login com senha errada | | | ✅ |
+| Listar produtos | ✅ | ✅ | |
+| Cadastrar produto como administrador | ✅ | | |
+| Recusar cadastro de produto por usuário comum | ✅ | | |
+| Recusar cadastro de produto sem token | ✅ | | |
+| Recusar produto com nome já cadastrado | ✅ | | |
+| Recusar produto com preço zero | ✅ | | |
+| Recusar produto com quantidade negativa | ✅ | | |
+| Cadastrar produto com quantidade zero | ✅ | | |
+| Recusar produto com JSON malformado | ✅ | | |
+| Recusar produto com corpo maior que 100 KB | ✅ | | |
+| Recusar produto com mais de 1000 parâmetros de formulário | ✅ | | |
 
 ## Estrutura
 
@@ -72,17 +91,30 @@ qa-lab/
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
 ├── docs/
 │   └── revisao-ia.md                     # Como a IA foi usada e revisada
+├── e2e/
+│   ├── pages/
+│   │   ├── CadastroPage.ts               # Elementos e ações da tela de cadastro
+│   │   └── LoginPage.ts                  # Elementos e ações da tela de login
+│   ├── support/
+│   │   ├── ambiente.ts                   # Endereços da API e da tela
+│   │   ├── fixtures.ts                   # Massa com limpeza e tela ligada à API local
+│   │   └── usuarios.ts                   # Dados e chamadas de usuários
+│   ├── cadastro.web.spec.ts              # Cadastro pela tela
+│   ├── login.web.spec.ts                 # Login pela tela
+│   └── usuarios.api.spec.ts              # Alteração de usuários pela API
 ├── tests/
 │   ├── produtos.test.js                  # Cadastro de produtos e suas recusas
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
 │   └── usuarios.test.js                  # Cadastro e exclusão de usuários
 ├── CLAUDE.md                             # Instruções do projeto para o Claude Code
-└── package.json
+├── package-lock.json                     # Versões exatas das dependências
+├── package.json                          # Scripts e dependências
+└── playwright.config.ts                  # Configuração do Playwright
 ```
 
 ## Integração contínua
 
-O GitHub Actions sobe a ServeRest e roda as duas suítes a cada push na `main` e em cada pull request. Se um teste falhar, a execução falha.
+O GitHub Actions sobe a ServeRest e roda os testes em JavaScript e a coleção do Postman a cada push na `main` e em cada pull request. Os testes com Playwright ainda não rodam ali, só localmente. Se um teste falhar, a execução falha.
 
 O [workflow](.github/workflows/testes.yml) usa versões fixas da ServeRest e do Newman, para que uma atualização delas não quebre os testes sem aviso.
 
