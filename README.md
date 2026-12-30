@@ -91,6 +91,7 @@ qa-lab/
 │   ├── README.md                         # Detalhes da coleção e problemas comuns
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
 ├── docs/
+│   ├── azure-pipelines.yml               # Job playwright na sintaxe do Azure Pipelines (estudo, não é executado)
 │   └── revisao-ia.md                     # Como a IA foi usada e revisada
 ├── e2e/
 │   ├── pages/
