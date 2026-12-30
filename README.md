@@ -64,6 +64,7 @@ Os testes de tela precisam de internet: eles abrem o site público [front.server
 | Excluir usuário | ✅ | ✅ | |
 | Alterar usuário | | | ✅ |
 | Recusar alteração com e-mail de outro usuário | | | ✅ |
+| Recusar busca de usuário inexistente | | | ✅ |
 | Fazer login com dados válidos | ✅ | ✅ | |
 | Recusar login com senha inválida | ✅ | ✅ | |
 | Entrar pela tela como usuário comum e abrir a loja | | | ✅ |
@@ -101,7 +102,7 @@ qa-lab/
 │   │   └── usuarios.ts                   # Dados e chamadas de usuários
 │   ├── cadastro.web.spec.ts              # Cadastro pela tela
 │   ├── login.web.spec.ts                 # Login pela tela
-│   └── usuarios.api.spec.ts              # Alteração de usuários pela API
+│   └── usuarios.api.spec.ts              # Alteração e busca de usuários pela API
 ├── tests/
 │   ├── produtos.test.js                  # Cadastro de produtos e suas recusas
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
