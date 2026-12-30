@@ -121,7 +121,7 @@ O GitHub Actions roda dois jobs a cada push na `main` e em cada pull request, ca
 - `testes`: testes em JavaScript e coleção do Postman.
 - `playwright`: testes de tela e de API com Playwright. O relatório HTML fica disponível por 7 dias em **Artifacts**, na página da execução.
 
-Se um teste falhar, o job falha.
+Os dois jobs são obrigatórios: se um falhar, o merge na `main` fica bloqueado.
 
 O [workflow](.github/workflows/testes.yml) usa versões fixas da ServeRest e do Newman, para que uma atualização delas não quebre os testes sem aviso.
 
