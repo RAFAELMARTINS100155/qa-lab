@@ -115,7 +115,12 @@ qa-lab/
 
 ## Integração contínua
 
-O GitHub Actions sobe a ServeRest e roda os testes em JavaScript e a coleção do Postman a cada push na `main` e em cada pull request. Os testes com Playwright ainda não rodam ali, só localmente. Se um teste falhar, a execução falha.
+O GitHub Actions roda dois jobs a cada push na `main` e em cada pull request, cada um com a própria ServeRest:
+
+- `testes`: testes em JavaScript e coleção do Postman.
+- `playwright`: testes de tela e de API com Playwright. O relatório HTML fica disponível por 7 dias em **Artifacts**, na página da execução.
+
+Se um teste falhar, o job falha.
 
 O [workflow](.github/workflows/testes.yml) usa versões fixas da ServeRest e do Newman, para que uma atualização delas não quebre os testes sem aviso.
 
