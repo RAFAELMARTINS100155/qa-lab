@@ -15,7 +15,8 @@
 #    - GitHub: o "env" cria uma variável de ambiente, e quem lê
 #      $SERVEREST_VERSION é o bash.
 #    - Azure: $(SERVEREST_VERSION) é trocado pelo valor antes de o bash começar.
-#      Parece a substituição de comando do bash, mas o bash já recebe "3.8.0".
+#      $SERVEREST_VERSION também funcionaria, porque o Azure cria variáveis de
+#      ambiente. A exceção são os segredos, que precisam ser mapeados em "env".
 #
 # 3. Passo que roda mesmo após uma falha
 #    Nos dois, uma falha faz pular os passos seguintes, salvo se houver condição.
