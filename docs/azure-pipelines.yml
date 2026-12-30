@@ -1,0 +1,69 @@
+# Job "playwright" de .github/workflows/testes.yml, reescrito para o Azure Pipelines.
+# Arquivo de estudo: nenhum serviço o executa.
+#
+# 3 diferenças entre GitHub Actions e Azure Pipelines:
+#
+# 1. Bloqueio do merge
+#    Nos dois, o bloqueio fica fora do YAML, nas configurações do repositório.
+#    - GitHub: uma regra de proteção da main exige que o job passe. O que faz o
+#      job rodar no pull request é o "on: pull_request" do workflow.
+#    - Azure Repos: a política "Build validation" da main faz as duas coisas:
+#      roda o pipeline no pull request e impede o merge se ele falhar.
+#      Por isso, este arquivo só tem o gatilho de push.
+#
+# 2. Variável dentro do script
+#    - GitHub: o "env" cria uma variável de ambiente, e quem lê
+#      $SERVEREST_VERSION é o bash.
+#    - Azure: $(SERVEREST_VERSION) é trocado pelo valor antes de o bash começar.
+#      Parece a substituição de comando do bash, mas o bash já recebe "3.8.0".
+#
+# 3. Passo que roda mesmo após uma falha
+#    Nos dois, uma falha faz pular os passos seguintes, salvo se houver condição.
+#    - GitHub: if: ${{ !cancelled() }}
+#    - Azure: condition: succeededOrFailed()
+#    Nos dois também existe always(), que roda até se a execução for cancelada.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  SERVEREST_VERSION: 3.8.0
+
+# Não há passo para baixar o código: aqui o Azure faz o checkout sozinho.
+steps:
+  - task: UseNode@1
+    displayName: Instalar o Node.js
+    inputs:
+      version: 24.x
+
+  - script: npm ci
+    displayName: Instalar as dependências
+
+  - script: npx playwright install --with-deps chromium
+    displayName: Instalar o Chromium
+
+  # O "&" deixa a API rodando em segundo plano. O curl repete a chamada por
+  # até 120 segundos e falha o passo se a API não responder.
+  - script: |
+      npx --yes "serverest@$(SERVEREST_VERSION)" --nodoc > serverest.log 2>&1 &
+      curl --silent --show-error --fail --output /dev/null \
+        --retry 120 --retry-delay 1 --retry-all-errors --retry-max-time 120 \
+        http://localhost:3000/produtos
+    displayName: Subir a ServeRest
+
+  # O GitHub define CI=true sozinho; o Azure, não. O playwright.config.ts usa
+  # essa variável para recusar um test.only esquecido.
+  - script: npm run test:e2e
+    displayName: Rodar os testes com Playwright
+    env:
+      CI: true
+
+  - publish: playwright-report
+    displayName: Publicar o relatório
+    artifact: playwright-report
+    condition: succeededOrFailed()
