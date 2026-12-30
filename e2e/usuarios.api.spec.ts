@@ -43,6 +43,6 @@ test('GET /usuarios/{id} com id inexistente retorna 400', async ({ request }) =>
     const resposta = await buscarUsuario(request, idInexistente);
 
     // Verificação
-    expect(resposta.status()).toBe(404);
+    expect(resposta.status()).toBe(400);
     expect(await resposta.json()).toEqual({ message: 'Usuário não encontrado' });
 });
