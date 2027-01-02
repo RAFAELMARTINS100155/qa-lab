@@ -10,6 +10,7 @@ type Loja = {
     abastecer: (quantidade: number) => Promise<void>;
     colocarNoCarrinho: (quantidade: number) => Promise<APIResponse>;
     cancelarCompra: () => Promise<APIResponse>;
+    concluirCompra: () => Promise<APIResponse>;
     estoque: () => Promise<number>;
     ultimaResposta?: APIResponse;
 };
@@ -45,6 +46,8 @@ export const test = mergeTests(testBdd, testLab).extend<{ loja: Loja }>({
                     data: { produtos: [{ idProduto, quantidade }] },
                 }),
             cancelarCompra,
+            concluirCompra: () =>
+                request.delete(`${API_URL}/carrinhos/concluir-compra`, { headers: cliente }),
             estoque: async () => {
                 const resposta = await request.get(`${API_URL}/produtos/${idProduto}`);
                 expect(resposta.status(), 'a consulta do estoque falhou').toBe(200);

@@ -8,6 +8,7 @@ Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Pl
 - Instalar o Playwright (só para `e2e/`): `npm ci` e `npx playwright install chromium`
 - Rodar os testes de `tests/`: `npm test`
 - Rodar os testes de `e2e/`: `npm run test:e2e`
+- Rodar só os cenários em Gherkin de `e2e/bdd/`: `npm run test:bdd`
 - Rodar um arquivo: `node --test tests/usuarios.test.js` ou `npx playwright test e2e/login.web.spec.ts`
 
 ## Padrões de teste

@@ -25,6 +25,13 @@ When('ele cancela a compra', async ({ loja }) => {
     });
 });
 
+When('ele conclui a compra', async ({ loja }) => {
+    const resposta = await loja.concluirCompra();
+    expect(resposta.status()).toBe(200);
+    // Sem carrinho a API também responde 200: só a mensagem prova que havia uma compra a concluir
+    expect(await resposta.json()).toEqual({ message: 'Registro excluído com sucesso' });
+});
+
 Then('o carrinho é aceito', async ({ loja }) => {
     expect(loja.ultimaResposta?.status()).toBe(201);
     expect(await loja.ultimaResposta?.json()).toMatchObject({ message: 'Cadastro realizado com sucesso' });

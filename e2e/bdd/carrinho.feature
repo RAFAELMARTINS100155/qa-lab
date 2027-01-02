@@ -21,3 +21,10 @@ Funcionalidade: Reserva de estoque pelo carrinho
     Dado que o cliente colocou 3 unidades no carrinho
     Quando ele cancela a compra
     Então restam 10 unidades no estoque
+
+  Cenário: Concluir a compra libera o carrinho e não devolve o estoque
+    Dado que o cliente colocou 3 unidades no carrinho
+    Quando ele conclui a compra
+    E o cliente coloca 2 unidades no carrinho
+    Então o carrinho é aceito
+    E restam 5 unidades no estoque

@@ -4,7 +4,7 @@
 
 Laboratório de testes automatizados de API e de tela. O alvo é a [ServeRest](https://github.com/ServeRest/ServeRest), uma API de estudo que simula uma loja virtual e roda no próprio computador.
 
-Os testes cobrem usuários, login e produtos, em três abordagens independentes:
+Os testes cobrem usuários, login, produtos e carrinho, em três abordagens independentes:
 
 | Abordagem | Ferramentas | Onde fica |
 |---|---|---|
@@ -47,6 +47,9 @@ Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
 
    # Testes com Playwright
    npm run test:e2e
+
+   # Só os cenários em Gherkin
+   npm run test:bdd
    ```
 
 O passo 2 só é necessário para os testes com Playwright. Ele instala as três dependências do projeto: `@playwright/test`, `playwright-bdd`, que transforma os cenários em Gherkin em testes do Playwright, e `@types/node`, que fornece os tipos do Node.js para o TypeScript. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
@@ -84,6 +87,7 @@ Os testes de tela precisam de internet: eles abrem o site público [front.server
 | Reservar o estoque ao colocar produto no carrinho | | | ✅ |
 | Recusar carrinho com quantidade maior que o estoque | | | ✅ |
 | Devolver o estoque ao cancelar a compra | | | ✅ |
+| Liberar o carrinho sem devolver o estoque ao concluir a compra | | | ✅ |
 
 ## Estrutura
 
