@@ -107,6 +107,9 @@ qa-lab/
 │   ├── cadastro.web.spec.ts              # Cadastro pela tela
 │   ├── login.web.spec.ts                 # Login pela tela
 │   └── usuarios.api.spec.ts              # Alteração e busca de usuários pela API
+├── sql/
+│   ├── banco.sql                         # Banco de treino em SQLite, com erros plantados
+│   └── consultas.sql                     # Consultas de conferência de dados
 ├── tests/
 │   ├── produtos.test.js                  # Cadastro de produtos e suas recusas
 │   ├── smoke.test.js                     # Verificação rápida de produtos e login
