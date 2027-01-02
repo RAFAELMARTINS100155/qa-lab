@@ -6,3 +6,6 @@ test-results/
 # Gerado pelo Postman (a colecao oficial fica em api/)
 /.postman/
 /postman/
+
+# Banco de treino, recriado por sql/banco.sql
+*.db
