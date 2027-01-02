@@ -1,6 +1,6 @@
 # qa-lab
 
-Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Playwright (`e2e/`). As únicas dependências são `@playwright/test` e `@types/node` (tipos do Node.js para o TypeScript de `e2e/`).
+Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Playwright (`e2e/`). As únicas dependências são `@playwright/test`, `playwright-bdd` (executa os cenários em Gherkin de `e2e/bdd/`) e `@types/node` (tipos do Node.js para o TypeScript de `e2e/`).
 
 ## Comandos
 

@@ -49,7 +49,7 @@ Pré-requisito: [Node.js](https://nodejs.org/) 22 ou superior.
    npm run test:e2e
    ```
 
-O passo 2 só é necessário para os testes com Playwright. Ele instala as duas dependências do projeto: `@playwright/test` e `@types/node`, que fornece os tipos do Node.js para o TypeScript. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
+O passo 2 só é necessário para os testes com Playwright. Ele instala as três dependências do projeto: `@playwright/test`, `playwright-bdd`, que transforma os cenários em Gherkin em testes do Playwright, e `@types/node`, que fornece os tipos do Node.js para o TypeScript. Os testes em JavaScript usam apenas o Node.js, e o `npx` baixa a ServeRest e o Newman.
 
 Os testes de tela precisam de internet: eles abrem o site público [front.serverest.dev](https://front.serverest.dev) e desviam as chamadas dele para a API local.
 
@@ -81,6 +81,9 @@ Os testes de tela precisam de internet: eles abrem o site público [front.server
 | Recusar produto com JSON malformado | ✅ | | |
 | Recusar produto com corpo maior que 100 KB | ✅ | | |
 | Recusar produto com mais de 1000 parâmetros de formulário | ✅ | | |
+| Reservar o estoque ao colocar produto no carrinho | | | ✅ |
+| Recusar carrinho com quantidade maior que o estoque | | | ✅ |
+| Devolver o estoque ao cancelar a compra | | | ✅ |
 
 ## Estrutura
 
@@ -97,6 +100,10 @@ qa-lab/
 │   ├── azure-pipelines.yml               # Job playwright na sintaxe do Azure Pipelines (estudo, não é executado)
 │   └── revisao-ia.md                     # Como a IA foi usada e revisada
 ├── e2e/
+│   ├── bdd/
+│   │   ├── carrinho.feature              # Cenários da reserva de estoque pelo carrinho em Gherkin
+│   │   ├── carrinho.steps.ts             # Código de cada passo dos cenários
+│   │   └── fixtures.ts                   # Loja de cada cenário, com limpeza
 │   ├── pages/
 │   │   ├── CadastroPage.ts               # Elementos e ações da tela de cadastro
 │   │   └── LoginPage.ts                  # Elementos e ações da tela de login
