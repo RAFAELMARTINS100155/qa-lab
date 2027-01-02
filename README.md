@@ -91,6 +91,9 @@ qa-lab/
 │   ├── README.md                         # Detalhes da coleção e problemas comuns
 │   └── qa-lab.postman_collection.json    # Coleção do Postman
 ├── docs/
+│   ├── bdd/
+│   │   ├── resgate.feature               # Cenários do resgate parcial em Gherkin (estudo, não é executado)
+│   │   └── resgate.md                    # Example Mapping do resgate parcial: regras, exemplos e perguntas
 │   ├── azure-pipelines.yml               # Job playwright na sintaxe do Azure Pipelines (estudo, não é executado)
 │   └── revisao-ia.md                     # Como a IA foi usada e revisada
 ├── e2e/
