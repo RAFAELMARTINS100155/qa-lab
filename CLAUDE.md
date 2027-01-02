@@ -1,6 +1,6 @@
 # qa-lab
 
-Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Playwright (`e2e/`). As únicas dependências são `@playwright/test` e `@types/node` (tipos do Node.js para o TypeScript de `e2e/`).
+Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Playwright (`e2e/`). As únicas dependências são `@playwright/test`, `playwright-bdd` (executa os cenários em Gherkin de `e2e/bdd/`) e `@types/node` (tipos do Node.js para o TypeScript de `e2e/`).
 
 ## Comandos
 
@@ -8,6 +8,7 @@ Testes da ServeRest: API com `node:test` e `fetch` (`tests/`), tela e API com Pl
 - Instalar o Playwright (só para `e2e/`): `npm ci` e `npx playwright install chromium`
 - Rodar os testes de `tests/`: `npm test`
 - Rodar os testes de `e2e/`: `npm run test:e2e`
+- Rodar só os cenários em Gherkin de `e2e/bdd/`: `npm run test:bdd`
 - Rodar um arquivo: `node --test tests/usuarios.test.js` ou `npx playwright test e2e/login.web.spec.ts`
 
 ## Padrões de teste

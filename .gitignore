@@ -9,3 +9,6 @@ test-results/
 
 # Banco de treino, recriado por sql/banco.sql
 *.db
+
+# Gerado pelo bddgen
+.features-gen/
